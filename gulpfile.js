@@ -18,30 +18,34 @@ const paths = {
   }
 };
 
-// Clean dist
+// 🧹 Clean dist folder
 export function clean() {
   return del(['dist']);
 }
 
-// Render Nunjucks templates
+// 🧩 Render Nunjucks templates
 export function templates() {
   return gulp.src(paths.templates.src)
     .pipe(plumber())
     .pipe(nunjucksRender({
-      path: ['src/templates', 'src/templates/partials']
+      path: ['src/templates', 'src/templates/partials'],
+      data: {
+        // 👇 Add a base path variable for all templates
+        basePath: './'
+      }
     }))
     .pipe(gulp.dest(paths.templates.dest))
     .pipe(bs.stream());
 }
 
-// Copy assets (CSS, images)
+// 📦 Copy all static assets (images, CSS, JS, etc.)
 export function copyAssets() {
   return gulp.src(paths.assets.src)
     .pipe(gulp.dest(paths.assets.dest))
     .pipe(bs.stream());
 }
 
-// Serve with BrowserSync
+// 💻 Local dev server with live reload
 export function serve() {
   bs.init({
     server: { baseDir: 'dist' },
@@ -52,13 +56,13 @@ export function serve() {
   gulp.watch('src/assets/**/*', copyAssets);
 }
 
-// Build task
+// 🏗️ Build task for deployment
 export const build = gulp.series(
   clean,
   gulp.parallel(templates, copyAssets)
 );
 
-// Default task for dev with live reload
+// 🧪 Default task for development
 export default gulp.series(
   build,
   serve
